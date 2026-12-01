@@ -1,0 +1,2246 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+    content="Bàn thực hành Heap Sort tương tác: xây dựng đống cực đại, theo dõi từng lần so sánh và hoán đổi.">
+  <meta name="theme-color" id="themeColorMeta" content="#080808">
+  <script>
+    try { const savedTheme = localStorage.getItem("heap-sort-theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (_) { }
+  </script>
+  <title>Heap Sort — Bàn thực hành thuật toán</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      /* Purpose-built monochrome UI chrome with distinct orange visualization palette. */
+      --page: #080808;
+      --surface: #111111;
+      --surface-raised: #1b1b1b;
+      --surface-soft: #0d0d0d;
+      --line: #373737;
+      --line-soft: #292929;
+      --ink: #f5f5f5;
+      --ink-soft: #d4d4d4;
+      --muted: #a7a7a7;
+      --subtle: #818181;
+      --accent: #f2f2f2;
+      --accent-ink: #080808;
+      --danger: #efefef;
+      --input-placeholder: #8b8b8b;
+      --button-hover: #292929;
+      --button-hover-border: #777777;
+      --primary-hover: #ffffff;
+
+      /* Visualization palette (Orange signal theme for binary tree & array bars) */
+      --tree-edge: #9a5228;
+      --tree-edge-dim: #4a2a18;
+      --tree-node: #2b180e;
+      --tree-node-border: #d96b27;
+      --tree-node-ink: #ffefe5;
+      --tree-index: #c99a7e;
+      --empty-tree: #c99a7e;
+
+      --viz-root: #ff6b1a;
+      --viz-root-border: #ff9f68;
+      --viz-root-ink: #0b0b0b;
+
+      --viz-compare: #facc15;
+      --viz-compare-border: #fef08a;
+      --viz-compare-ink: #111111;
+      --viz-compare-flag: #facc15;
+
+      --viz-swap: #e11d48;
+      --viz-swap-border: #fda4af;
+      --viz-swap-ink: #ffffff;
+
+      --viz-sorted: #1e5c45;
+      --viz-sorted-border: #34d399;
+      --viz-sorted-text: #6ee7b7;
+
+      --bar: #c2571a;
+      --bar-border: #f08340;
+
+      --code-bg: #090909;
+      --code-text: #d5d5d5;
+      --code-active-bg: #303030;
+      --code-active-text: #ffffff;
+      --code-line-no: #999999;
+      --code-keyword: #eeeeee;
+      --code-function: #cccccc;
+      --code-number: #a8a8a8;
+      --code-string: #bcbcbc;
+      --code-comment: #888888;
+      --mono: "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "IBM Plex Sans", Cantarell, "Noto Sans", "Segoe UI", sans-serif;
+      --radius: 7px;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page: #ffffff;
+      --surface: #f6f6f6;
+      --surface-raised: #ededed;
+      --surface-soft: #ffffff;
+      --line: #c8c8c8;
+      --line-soft: #e0e0e0;
+      --ink: #111111;
+      --ink-soft: #303030;
+      --muted: #555555;
+      --subtle: #707070;
+      --accent: #111111;
+      --accent-ink: #ffffff;
+      --danger: #222222;
+      --input-placeholder: #696969;
+      --button-hover: #e4e4e4;
+      --button-hover-border: #777777;
+      --primary-hover: #333333;
+
+      /* Visualization palette (Light theme) */
+      --tree-edge: #d97742;
+      --tree-edge-dim: #e7c5b1;
+      --tree-node: #fff1e6;
+      --tree-node-border: #ea580c;
+      --tree-node-ink: #431407;
+      --tree-index: #9a4a1c;
+      --empty-tree: #9a4a1c;
+
+      --viz-root: #d9480f;
+      --viz-root-border: #9a3412;
+      --viz-root-ink: #ffffff;
+
+      --viz-compare: #facc15;
+      --viz-compare-border: #a16207;
+      --viz-compare-ink: #422006;
+      --viz-compare-flag: #a16207;
+
+      --viz-swap: #e11d48;
+      --viz-swap-border: #9f1239;
+      --viz-swap-ink: #ffffff;
+
+      --viz-sorted: #bbf7d0;
+      --viz-sorted-border: #16a34a;
+      --viz-sorted-text: #15803d;
+
+      --bar: #fdba74;
+      --bar-border: #ea580c;
+
+      --code-bg: #f2f2f2;
+      --code-text: #202020;
+      --code-active-bg: #dedede;
+      --code-active-text: #050505;
+      --code-line-no: #666666;
+      --code-keyword: #111111;
+      --code-function: #333333;
+      --code-number: #555555;
+      --code-string: #444444;
+      --code-comment: #666666;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    select,
+    input {
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    .shell {
+      width: min(1360px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      min-height: 72px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .11em;
+    }
+
+    .brand-mark {
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 5px;
+      font: 700 12px var(--mono);
+      letter-spacing: -.08em;
+    }
+
+    .toplinks {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .toplinks a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .toplinks a:hover {
+      color: var(--accent);
+    }
+
+    main {
+      padding: 30px 0 56px;
+    }
+
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1.06;
+      font-weight: 650;
+      letter-spacing: -.045em;
+    }
+
+    .intro {
+      margin: 9px 0 0;
+      color: var(--ink-soft);
+      max-width: 620px;
+      font-size: 15px;
+    }
+
+    .heading-note {
+      color: var(--muted);
+      font: 12px var(--mono);
+      white-space: nowrap;
+      padding-bottom: 5px;
+    }
+
+    .dataset-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+
+    .dataset-panel {
+      min-width: 0;
+      padding: 16px 18px 15px 0;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .generator-panel {
+      padding: 16px 0 15px 18px;
+      border-left: 1px solid var(--line);
+    }
+
+    .panel-heading,
+    .range-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-heading h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .panel-heading p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .panel-meta {
+      color: var(--muted);
+      font: 10px var(--mono);
+      white-space: nowrap;
+      letter-spacing: .04em;
+    }
+
+    label {
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .manual-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    textarea.array-input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      height: 48px;
+      padding: 12px 11px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font: 13px/1.5 var(--mono);
+    }
+
+    textarea.array-input::placeholder {
+      color: var(--input-placeholder);
+    }
+
+    .input-help {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .manual-input-row .button {
+      height: 48px;
+      white-space: nowrap;
+    }
+
+    .range-heading {
+      margin-top: 1px;
+    }
+
+    .range-heading output {
+      color: var(--accent);
+      font: 600 13px var(--mono);
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-row input[type="range"] {
+      margin: 0;
+    }
+
+    .range-ends {
+      color: var(--muted);
+      font: 10px var(--mono);
+      white-space: nowrap;
+    }
+
+    .generator-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .generator-actions .button {
+      height: 36px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+
+    .generator-actions #shuffleBtn {
+      height: 40px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+
+    .generator-help {
+      margin: -2px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .sample-analysis {
+      margin-top: 16px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .sample-analysis-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .sample-analysis-head h3 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .sample-analysis-head span {
+      color: var(--muted);
+      font: 10px var(--mono);
+    }
+
+    .sample-cases {
+      display: grid;
+      gap: 7px;
+    }
+
+    .sample-case {
+      display: grid;
+      grid-template-columns: minmax(100px, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .sample-case-label {
+      color: var(--ink-soft);
+    }
+
+    .sample-case strong {
+      font: 600 11px var(--mono);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .sample-case code {
+      color: var(--muted);
+      font: 10px var(--mono);
+      white-space: nowrap;
+    }
+
+    .sample-case button {
+      border: 0;
+      padding: 2px 0 2px 6px;
+      background: transparent;
+      color: var(--accent);
+      font: 600 10px var(--sans);
+    }
+
+    .sample-case button:hover {
+      text-decoration: underline;
+    }
+
+    .sample-footnote {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .button {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--surface-raised);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .button:hover {
+      background: var(--button-hover);
+      border-color: var(--button-hover-border);
+    }
+
+    .button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .button:disabled {
+      opacity: .38;
+      cursor: not-allowed;
+    }
+
+    .button.subtle {
+      background: transparent;
+    }
+
+    .sample-controls {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .sample-controls .button {
+      height: 36px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+
+    .workgrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 26px;
+      align-items: start;
+    }
+
+    .visual {
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 0 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -.015em;
+    }
+
+    .section-head span {
+      color: var(--muted);
+      font: 11px var(--mono);
+    }
+
+    .tree-wrap {
+      margin-top: 14px;
+      padding: 14px 12px 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .tree-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      margin: 0 3px 4px;
+    }
+
+    #heapTree {
+      width: 100%;
+      min-height: 190px;
+      display: block;
+      overflow: visible;
+    }
+
+    .tree-edge {
+      stroke: var(--tree-edge);
+      stroke-width: 1.6;
+    }
+
+    .tree-edge.dim {
+      stroke: var(--tree-edge-dim);
+      stroke-dasharray: 3 4;
+    }
+
+    .tree-node circle {
+      fill: var(--tree-node);
+      stroke: var(--tree-node-border);
+      stroke-width: 1.5;
+    }
+
+    .tree-node text.value {
+      fill: var(--tree-node-ink);
+      font: 600 14px var(--mono);
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .tree-node text.index {
+      fill: var(--tree-index);
+      font: 10px var(--mono);
+      text-anchor: middle;
+    }
+
+    .tree-node.dense text.value {
+      font-size: 9px;
+    }
+
+    .tree-node.dense text.index {
+      font-size: 7px;
+    }
+
+    .tree-node.root circle {
+      fill: var(--viz-root);
+      stroke: var(--viz-root-border);
+      stroke-width: 2;
+    }
+
+    .tree-node.root text.value {
+      fill: var(--viz-root-ink);
+    }
+
+    .tree-node.comparing circle {
+      fill: var(--viz-compare);
+      stroke: var(--viz-compare-border);
+      stroke-width: 2;
+    }
+
+    .tree-node.comparing text.value {
+      fill: var(--viz-compare-ink);
+    }
+
+    .tree-node.swapping circle {
+      fill: var(--viz-swap);
+      stroke: var(--viz-swap-border);
+      stroke-width: 2.4;
+    }
+
+    .tree-node.swapping text.value {
+      fill: var(--viz-swap-ink);
+    }
+
+    .tree-node.chosen circle {
+      stroke: var(--viz-compare-border);
+      stroke-width: 2.5;
+    }
+
+    .tree-node.sorted {
+      opacity: .28;
+    }
+
+    .empty-tree {
+      fill: var(--empty-tree);
+      font: 13px var(--sans);
+      text-anchor: middle;
+    }
+
+    .array-section {
+      margin-top: 22px;
+    }
+
+    .array-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .array-head h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .array-head p {
+      margin: 0;
+      color: var(--muted);
+      font: 11px var(--mono);
+    }
+
+    .array-scroll {
+      overflow-x: auto;
+      padding: 0 0 8px;
+    }
+
+    .array-grid {
+      display: grid;
+      gap: 7px;
+      align-items: end;
+      min-width: min-content;
+    }
+
+    .array-item {
+      min-width: 40px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+
+    .array-value {
+      font: 12px var(--mono);
+      color: var(--ink);
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .bar-track {
+      height: 86px;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+    }
+
+    .bar {
+      width: 72%;
+      min-height: 5px;
+      border-radius: 3px 3px 1px 1px;
+      background: var(--bar);
+      border: 1px solid var(--bar-border);
+      border-bottom: 0;
+      transition: height 170ms ease, background 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .array-item.root .bar {
+      background: var(--viz-root);
+      border-color: var(--viz-root-border);
+    }
+
+    .array-item.comparing .bar {
+      background: var(--viz-compare);
+      border-color: var(--viz-compare-border);
+    }
+
+    .array-item.swapping .bar {
+      background: var(--viz-swap);
+      border-color: var(--viz-swap-border);
+    }
+
+    .array-item.sorted .bar {
+      opacity: .85;
+      background: var(--viz-sorted);
+      border-color: var(--viz-sorted-border);
+    }
+
+    .array-item.sorted .array-value {
+      color: var(--viz-sorted-text);
+    }
+
+    .array-index {
+      color: var(--muted);
+      font: 10px var(--mono);
+    }
+
+    .array-item .index-flag {
+      color: var(--viz-root);
+      font: 10px var(--mono);
+      min-height: 12px;
+    }
+
+    .array-item.comparing .index-flag {
+      color: var(--viz-compare-flag);
+    }
+
+    .array-item.swapping .index-flag {
+      color: var(--viz-swap);
+    }
+
+    .array-item.sorted .index-flag {
+      color: var(--viz-sorted-text);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 8px;
+      color: var(--ink-soft);
+      font-size: 11px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--viz-root);
+    }
+
+    .legend-mark.compare {
+      background: var(--viz-compare);
+    }
+
+    .legend-mark.swap {
+      background: var(--viz-swap);
+    }
+
+    .legend-mark.sorted {
+      background: var(--viz-sorted-border);
+    }
+
+    .transport {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-top: 22px;
+      padding: 13px 0 12px;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .transport .button {
+      min-width: 42px;
+      padding: 0 12px;
+    }
+
+    .transport .play {
+      min-width: 94px;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    select {
+      height: 34px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      padding: 0 8px;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .timeline {
+      margin-top: 13px;
+      display: grid;
+      grid-template-columns: auto minmax(80px, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .timeline span {
+      color: var(--muted);
+      font: 11px var(--mono);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .step-count {
+      color: var(--ink-soft) !important;
+    }
+
+    .side {
+      min-width: 0;
+    }
+
+    .operation {
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .side-label {
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .operation h2 {
+      margin: 8px 0 6px;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    .operation p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .metrics {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding-top: 15px;
+    }
+
+    .metric {
+      display: grid;
+      gap: 2px;
+    }
+
+    .metric strong {
+      font: 600 17px var(--mono);
+      color: var(--ink);
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .code-section {
+      padding-top: 17px;
+    }
+
+    .code-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .code-title h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .code-title span {
+      color: var(--muted);
+      font: 10px var(--mono);
+    }
+
+    .code-block {
+      margin: 0;
+      padding: 12px 0;
+      overflow-x: auto;
+      background: var(--code-bg);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      font: 11px/1.75 var(--mono);
+      color: var(--code-text);
+      tab-size: 2;
+    }
+
+    .code-line {
+      display: block;
+      padding: 0 12px 0 0;
+      min-width: max-content;
+      white-space: pre;
+    }
+
+    .code-line.active {
+      background: var(--code-active-bg);
+      color: var(--code-active-text);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .line-no {
+      display: inline-block;
+      width: 34px;
+      padding-right: 10px;
+      text-align: right;
+      color: var(--code-line-no);
+      user-select: none;
+    }
+
+    .code-line.active .line-no {
+      color: var(--accent);
+    }
+
+    .kw {
+      color: var(--code-keyword);
+    }
+
+    .fn {
+      color: var(--code-function);
+    }
+
+    .num {
+      color: var(--code-number);
+    }
+
+    .str {
+      color: var(--code-string);
+    }
+
+    .comment {
+      color: var(--code-comment);
+    }
+
+    .op-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .index-reference {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .index-reference h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .index-reference p {
+      margin: 0 0 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .index-rule {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 12px;
+    }
+
+    .index-rule span {
+      color: var(--ink-soft);
+    }
+
+    .index-rule code {
+      color: var(--accent);
+      font: 12px var(--mono);
+    }
+
+    .full-code {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .full-code .code-block {
+      max-height: 520px;
+    }
+
+    .full-code .op-note {
+      margin-bottom: 0;
+    }
+
+    .below {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+      gap: 44px;
+      margin-top: 52px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .below h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+    }
+
+    .explain p {
+      margin: 0 0 11px;
+      max-width: 66ch;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    .complexity {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .complexity th,
+    .complexity td {
+      text-align: left;
+      padding: 9px 10px 9px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .complexity th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .complexity td:last-child {
+      font-family: var(--mono);
+      color: var(--accent);
+    }
+
+    .complexity td:first-child {
+      color: var(--ink-soft);
+    }
+
+    .footnote {
+      color: var(--muted);
+      font-size: 11px;
+      margin: 12px 0 0;
+      line-height: 1.55;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 980px) {
+      .below {
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .workgrid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .below {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100% - 28px, 620px);
+      }
+
+      .topbar {
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 7px;
+        font-size: 10px;
+        letter-spacing: .07em;
+      }
+
+      .toplinks {
+        gap: 8px;
+        margin-left: auto;
+      }
+
+      .toplinks a {
+        font-size: 11px;
+      }
+
+      .toplinks a:nth-child(2),
+      .toplinks a:last-child {
+        display: none;
+      }
+
+      textarea.array-input {
+        font-size: 16px;
+      }
+
+      main {
+        padding-top: 24px;
+      }
+
+      .topbar {
+        min-height: 60px;
+      }
+
+      .toplinks {
+        gap: 13px;
+      }
+
+      .toplinks a {
+        font-size: 12px;
+      }
+
+      .heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .heading-note {
+        padding: 0;
+      }
+
+      .dataset-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .dataset-panel {
+        padding: 15px 0;
+      }
+
+      .generator-panel {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .generator-actions .button {
+        flex: 0 0 auto;
+      }
+
+      .workgrid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .side {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .full-code {
+        margin-top: 30px;
+      }
+
+      .below {
+        grid-template-columns: 1fr;
+        gap: 26px;
+        margin-top: 36px;
+      }
+
+      .tree-wrap {
+        padding: 10px 5px 5px;
+      }
+
+      #heapTree {
+        min-height: 165px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .shell {
+        width: calc(100% - 22px);
+      }
+
+      .brand {
+        letter-spacing: .03em;
+      }
+
+      .toplinks {
+        gap: 6px;
+      }
+
+      .toplinks {
+        gap: 10px;
+      }
+
+      .toplinks a:last-child {
+        display: none;
+      }
+
+      .manual-input-row {
+        grid-template-columns: 1fr;
+      }
+
+      .manual-input-row .button {
+        width: 100%;
+      }
+
+      .sample-case {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 3px 8px;
+      }
+
+      .sample-case-label {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .sample-case strong {
+        grid-column: 1;
+        grid-row: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .sample-case code {
+        grid-column: 1;
+        grid-row: 3;
+        max-width: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .sample-case button {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+      }
+
+      .speed-control {
+        margin-left: 0;
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .transport-row .button {
+        flex: 1;
+      }
+
+      .transport-row .play {
+        flex: 1.5;
+      }
+
+      .timeline {
+        gap: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    /* Theme transitions stay restrained; reduced-motion users keep instant changes. */
+    body,
+    .main-card,
+    .side-card,
+    .info-card,
+    .tree-wrap,
+    .dataset-panel,
+    .button,
+    .control-btn,
+    .code-block,
+    .explain-strip,
+    .stat,
+    .text-input,
+    textarea,
+    select,
+    .theme-toggle {
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: 88px;
+      min-height: 44px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-raised);
+      border-color: var(--muted);
+      color: var(--ink);
+    }
+
+    .theme-symbol {
+      display: grid;
+      flex: 0 0 14px;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      color: currentColor;
+    }
+
+    .theme-symbol svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 760px) {
+      .theme-toggle {
+        min-width: 76px;
+        min-height: 44px;
+        padding: 0 9px;
+        gap: 6px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .theme-toggle {
+        min-width: 72px;
+        padding: 0 8px;
+        gap: 5px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .toplinks {
+        display: none;
+      }
+    }
+
+    @media (max-width: 280px) {
+      .brand>span:last-child {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Trang chủ Bàn thực hành Heap Sort">
+        <span class="brand-mark">H·</span><span>HEAP SORT / THỰC HÀNH</span>
+      </a>
+      <nav class="toplinks" aria-label="Các mục trên trang">
+        <a href="#visualization">Mô phỏng</a>
+        <a href="#implementation">Mã C#</a>
+        <a href="#complexity">Độ phức tạp</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Chuyển sang giao diện sáng"
+        title="Chuyển sang giao diện sáng" aria-pressed="false">
+        <span class="theme-symbol" id="themeSymbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.5" />
+            <path
+              d="M12 2.75v2.1M12 19.15v2.1M4.02 4.02l1.49 1.49m12.98 12.98 1.49 1.49M2.75 12h2.1m14.3 0h2.1M4.02 19.98l1.49-1.49M18.49 5.51l1.49-1.49" />
+          </svg>
+        </span>
+        <span id="themeToggleLabel">Sáng</span>
+      </button>
+    </header>
+
+    <main id="top">
+      <section class="heading">
+        <div>
+          <h1>Sắp xếp vun đống (Heap Sort)</h1>
+          <p class="intro">Tạo một đống cực đại (max-heap), sau đó lần lượt đưa phần tử lớn nhất về cuối dãy đã sắp xếp.
+          </p>
+        </div>
+        <div class="heading-note">TẠI CHỖ · SẮP XẾP BẰNG SO SÁNH</div>
+      </section>
+
+      <section class="dataset-controls" aria-label="Nhập và tạo dữ liệu mảng">
+        <form class="dataset-panel manual-panel" id="inputForm">
+          <div class="panel-heading">
+            <div>
+              <h2>Nhập dữ liệu</h2>
+              <p>Nhập các giá trị của bạn rồi áp dụng vào cấu trúc đống.</p>
+            </div>
+            <span class="panel-meta">1–20 SỐ NGUYÊN</span>
+          </div>
+          <div class="manual-input-row">
+            <textarea class="array-input" id="arrayInput" rows="2" placeholder="Ví dụ: 20, 25, 42, 74, 76, 79"
+              spellcheck="false" autocomplete="off" autocapitalize="off"
+              aria-describedby="inputHelp">3, 1, 6, 5, 2, 4</textarea>
+            <button class="button primary" type="submit">Áp dụng dãy</button>
+          </div>
+          <span id="inputHelp" class="input-help">Phân tách số nguyên bằng dấu phẩy, dấu cách, chấm phẩy hoặc xuống
+            dòng. Có thể dùng số âm và giá trị trùng nhau.</span>
+        </form>
+
+        <section class="dataset-panel generator-panel" aria-label="Tạo mảng đã xáo trộn">
+          <div class="panel-heading">
+            <div>
+              <h2>Tạo dữ liệu</h2>
+              <p>Chọn số lượng phần tử, sau đó xáo trộn.</p>
+            </div>
+            <span class="panel-meta">GIÁ TRỊ KHÔNG TRÙNG</span>
+          </div>
+          <div class="range-heading">
+            <label for="itemsSlider">Số phần tử</label>
+            <output id="itemsValue" for="itemsSlider">6</output>
+          </div>
+          <div class="range-row">
+            <input id="itemsSlider" type="range" min="1" max="20" step="1" value="6"
+              aria-label="Số lượng phần tử cần tạo">
+            <span class="range-ends">1–20</span>
+          </div>
+          <div class="generator-actions" aria-label="Tạo mảng và các mẫu dữ liệu">
+            <button class="button primary" type="button" id="shuffleBtn">Xáo trộn</button>
+            <button class="button subtle" type="button" id="ascendingBtn">Tăng dần</button>
+            <button class="button subtle" type="button" id="descendingBtn">Giảm dần</button>
+            <button class="button subtle" type="button" id="exampleBtn">Ví dụ</button>
+          </div>
+          <p class="generator-help">Xáo trộn sẽ tạo một mảng mới theo số lượng đã chọn. Mỗi giá trị được tạo ra đều
+            không trùng nhau.</p>
+        </section>
+      </section>
+      <p id="inputError" role="alert" style="color:var(--danger);font-size:12px;margin:-12px 0 16px;display:none"></p>
+
+      <div class="workgrid" id="visualization">
+        <section class="visual" aria-label="Mô phỏng thuật toán Heap Sort">
+          <div class="section-head">
+            <h2>Cây nhị phân đống cực đại (max-heap)</h2>
+            <span id="phaseLabel">GIAI ĐOẠN TẠO ĐỐNG</span>
+          </div>
+          <div class="tree-wrap">
+            <div class="tree-topline"><span id="treeCaption">Nút cha luôn lớn hơn hoặc bằng các nút con.</span><span
+                id="heapCount">6 PHẦN TỬ TRONG ĐỐNG</span></div>
+            <svg id="heapTree" viewBox="0 0 760 300" role="img"
+              aria-label="Cấu trúc đống nhị phân được biểu diễn dưới dạng cây"></svg>
+          </div>
+
+          <div class="array-section">
+            <div class="array-head">
+              <h3>Biểu diễn bằng mảng</h3>
+              <p>con trái = 2i + 1 · con phải = 2i + 2</p>
+            </div>
+            <div class="array-scroll">
+              <div id="arrayView" class="array-grid" aria-label="Giá trị và chỉ số của mảng"></div>
+            </div>
+            <div class="legend" aria-label="Chú giải mô phỏng">
+              <span class="legend-item"><i class="legend-mark"></i> Nút gốc hiện tại</span>
+              <span class="legend-item"><i class="legend-mark compare"></i> Nút đang so sánh</span>
+              <span class="legend-item"><i class="legend-mark swap"></i> Đang hoán đổi</span>
+              <span class="legend-item"><i class="legend-mark sorted"></i> Đoạn đã sắp xếp</span>
+            </div>
+          </div>
+
+          <div class="transport" aria-label="Điều khiển phát mô phỏng">
+            <div class="transport-row">
+              <button class="button" id="resetBtn" type="button" title="Về bước đầu tiên"
+                aria-label="Đặt lại">↺</button>
+              <button class="button" id="prevBtn" type="button" title="Bước trước" aria-label="Bước trước">←</button>
+              <button class="button primary play" id="playBtn" type="button">▶ Phát</button>
+              <button class="button" id="nextBtn" type="button" title="Bước tiếp" aria-label="Bước tiếp">Tiếp →</button>
+              <label class="speed-control" for="speedSelect">Tốc độ
+                <select id="speedSelect" aria-label="Tốc độ phát">
+                  <option value="1200">0.5×</option>
+                  <option value="700" selected>1×</option>
+                  <option value="350">2×</option>
+                  <option value="160">4×</option>
+                </select>
+              </label>
+            </div>
+            <div class="timeline">
+              <span>BƯỚC</span>
+              <input id="stepSlider" type="range" min="0" max="1" value="0"
+                aria-label="Di chuyển giữa các bước sắp xếp">
+              <span class="step-count" id="stepCount">1 / 1</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side" aria-label="Thao tác hiện tại và mã nguồn">
+          <section class="operation" aria-live="polite" aria-atomic="true">
+            <span class="side-label" id="operationType">MẢNG BAN ĐẦU</span>
+            <h2 id="operationTitle">Xem mảng như một cây nhị phân hoàn chỉnh.</h2>
+            <p id="operationText">Heap Sort xem mảng như một cây được lưu liên tiếp trong bộ nhớ. Không cần tạo các nút
+              bằng con trỏ.</p>
+            <div class="metrics">
+              <div class="metric"><strong id="comparisonCount">0</strong><span>Lượt so sánh</span></div>
+              <div class="metric"><strong id="swapCount">0</strong><span>Lần hoán đổi</span></div>
+              <div class="metric"><strong id="remainingCount">6</strong><span>Trong đống</span></div>
+            </div>
+          </section>
+
+          <section class="index-reference" aria-label="Quy tắc chỉ số của mảng đống">
+            <h3>Quy tắc chỉ số mảng</h3>
+            <p>Với nút tại chỉ số <code>i</code>:</p>
+            <div class="index-rule"><span>Nút cha</span><code>⌊(i − 1) / 2⌋</code></div>
+            <div class="index-rule"><span>Con trái</span><code>2i + 1</code></div>
+            <div class="index-rule"><span>Con phải</span><code>2i + 2</code></div>
+          </section>
+        </aside>
+      </div>
+
+      <section class="code-section full-code" id="implementation">
+        <div class="code-title">
+          <h3>Mã cài đặt bằng C#</h3><span>C# · .NET 8+ · TẠI CHỖ</span>
+        </div>
+        <pre class="code-block" aria-label="Mã nguồn thuật toán Heap Sort"><code id="codeView"></code></pre>
+        <p class="op-note">Dòng được tô sáng tương ứng với thao tác hiện tại. Ví dụ C# này có thể chạy độc lập và sắp
+          xếp trực tiếp trên mảng; phần mô phỏng trong trình duyệt được vận hành bằng JavaScript.</p>
+      </section>
+
+      <section class="below">
+        <div class="explain">
+          <h2>Heap Sort hoạt động như thế nào?</h2>
+          <p>Đống cực đại (max-heap) là cây nhị phân hoàn chỉnh, trong đó mỗi nút cha luôn lớn hơn hoặc bằng các nút
+            con. Vì vậy, phần tử lớn nhất luôn nằm ở chỉ số <code>0</code>.</p>
+          <p>Đầu tiên, thực hiện thao tác sàng xuống (sift-down) cho từng nút trong, bắt đầu từ nút cha cuối cùng và đi
+            ngược về nút gốc. Bước này tạo đống cực đại trong thời gian tuyến tính. Sau đó, hoán đổi nút gốc với phần tử
+            cuối cùng còn thuộc đống, thu nhỏ phạm vi đống và tiếp tục sàng nút gốc mới xuống.</p>
+          <p>Mỗi lần lấy phần tử sẽ cố định một giá trị ở cuối bên phải của mảng. Đống chiếm phần đầu chưa sắp xếp; phần
+            đuôi đã sắp xếp sẽ mở rộng từ phải sang trái.</p>
+        </div>
+        <div id="complexity">
+          <h2>Độ phức tạp</h2>
+          <table class="complexity">
+            <thead>
+              <tr>
+                <th>Trường hợp</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tốt nhất</td>
+                <td>O(n log n)</td>
+              </tr>
+              <tr>
+                <td>Trung bình</td>
+                <td>O(n log n)</td>
+              </tr>
+              <tr>
+                <td>Xấu nhất</td>
+                <td>O(n log n)</td>
+              </tr>
+              <tr>
+                <td>Bộ nhớ phụ</td>
+                <td>O(1)</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sample-analysis" aria-live="polite">
+            <div class="sample-analysis-head">
+              <h3>Đo lường thực tế · bộ giá trị hiện tại</h3><span id="sampleCountLabel">128 mẫu được xáo trộn</span>
+            </div>
+            <div class="sample-cases">
+              <div class="sample-case"><span class="sample-case-label">Tốt nhất trong mẫu</span><strong
+                  id="bestSampleCount">—</strong><button id="loadBestSample" type="button" disabled>Tải dãy</button>
+              </div>
+              <div class="sample-case"><span class="sample-case-label">Dãy hiện tại</span><strong
+                  id="currentRunCount">—</strong><code id="currentRunSwaps">—</code></div>
+              <div class="sample-case"><span class="sample-case-label">Xấu nhất trong mẫu</span><strong
+                  id="worstSampleCount">—</strong><button id="loadWorstSample" type="button" disabled>Tải dãy</button>
+              </div>
+            </div>
+            <p class="sample-footnote">Tốt nhất/xấu nhất là số lượt so sánh thấp nhất và cao nhất tìm được qua các hoán
+              vị ngẫu nhiên của cùng một tập giá trị, có bao gồm dãy hiện tại. Đây chỉ là kết quả trong mẫu thử, không
+              phải các cận Big-O khác nhau; Heap Sort vẫn có độ phức tạp O(n log n) trong mọi trường hợp.</p>
+          </div>
+          <p class="footnote">Việc xây dựng đống có độ phức tạp O(n). Có n − 1 lần lấy phần tử, mỗi lần theo sau bởi
+            thao tác sàng xuống tối đa O(log n). Cách cài đặt này dùng vòng lặp và thực hiện tại chỗ. Heap Sort không
+            phải thuật toán sắp xếp ổn định.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const DEFAULT = [3, 1, 6, 5, 2, 4];
+      const CODE = [
+        '<span class="kw">using</span> System;',
+        '',
+        '<span class="kw">class</span> Program',
+        '{',
+        '    <span class="kw">static void</span> <span class="fn">Main</span>()',
+        '    {',
+        '        <span class="kw">int</span>[] values = { <span class="num">3</span>, <span class="num">1</span>, <span class="num">6</span>, <span class="num">5</span>, <span class="num">2</span>, <span class="num">4</span> };',
+        '        <span class="fn">HeapSort</span>(values);',
+        '        Console.WriteLine(<span class="fn">string.Join</span>(<span class="str">", "</span>, values));',
+        '    }',
+        '',
+        '    <span class="kw">static void</span> <span class="fn">HeapSort</span>(<span class="kw">int</span>[] array)',
+        '    {',
+        '        <span class="kw">int</span> n = array.Length;',
+        '',
+        '        <span class="comment">// Xây dựng đống cực đại từ dưới lên.</span>',
+        '        <span class="kw">for</span> (<span class="kw">int</span> i = n / <span class="num">2</span> - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--)',
+        '            <span class="fn">SiftDown</span>(array, i, n);',
+        '',
+        '        <span class="comment">// Đưa từng giá trị lớn nhất vào phần đuôi đã sắp xếp.</span>',
+        '        <span class="kw">for</span> (<span class="kw">int</span> end = n - <span class="num">1</span>; end &gt; <span class="num">0</span>; end--)',
+        '        {',
+        '            <span class="fn">Swap</span>(array, <span class="num">0</span>, end);',
+        '            <span class="fn">SiftDown</span>(array, <span class="num">0</span>, end);',
+        '        }',
+        '    }',
+        '',
+        '    <span class="kw">static void</span> <span class="fn">SiftDown</span>(<span class="kw">int</span>[] array, <span class="kw">int</span> root, <span class="kw">int</span> heapSize)',
+        '    {',
+        '        <span class="kw">while</span> (<span class="kw">true</span>)',
+        '        {',
+        '            <span class="kw">int</span> largest = root;',
+        '            <span class="kw">int</span> left = <span class="num">2</span> * root + <span class="num">1</span>;',
+        '            <span class="kw">int</span> right = <span class="num">2</span> * root + <span class="num">2</span>;',
+        '',
+        '            <span class="kw">if</span> (left &lt; heapSize &amp;&amp; array[left] &gt; array[largest])',
+        '                largest = left;',
+        '',
+        '            <span class="kw">if</span> (right &lt; heapSize &amp;&amp; array[right] &gt; array[largest])',
+        '                largest = right;',
+        '',
+        '            <span class="kw">if</span> (largest == root)',
+        '                <span class="kw">return</span>;',
+        '',
+        '            <span class="fn">Swap</span>(array, root, largest);',
+        '            root = largest;',
+        '        }',
+        '    }',
+        '',
+        '    <span class="kw">static void</span> <span class="fn">Swap</span>(<span class="kw">int</span>[] array, <span class="kw">int</span> i, <span class="kw">int</span> j)',
+        '    {',
+        '        (array[i], array[j]) = (array[j], array[i]);',
+        '    }',
+        '}'
+      ];
+
+      let original = [...DEFAULT];
+      let bestSampleArray = [...DEFAULT];
+      let worstSampleArray = [...DEFAULT];
+      let trace = [];
+      let step = 0;
+      let timer = null;
+      let comparisons = 0;
+      let swaps = 0;
+
+      function makeTrace(values) {
+        const a = [...values];
+        const n = a.length;
+        const frames = [];
+        let cmp = 0;
+        let swp = 0;
+        let heapSize = n;
+        let sortedStart = n;
+
+        const record = (meta) => frames.push({
+          array: [...a], heapSize, sortedStart, comparisons: cmp, swaps: swp,
+          kind: meta.kind || 'info', phase: meta.phase || 'build',
+          title: meta.title || '', text: meta.text || '', line: meta.line ?? 1,
+          active: meta.active ?? null,
+          compare: meta.compare || [],
+          swap: meta.swap || [],
+          chosen: meta.chosen ?? null
+        });
+
+        record({
+          kind: 'initial', phase: 'build', line: 12,
+          title: 'Xem mảng như một cây nhị phân hoàn chỉnh.',
+          text: `${n} giá trị đã nằm ở các vị trí của một cây nhị phân hoàn chỉnh. Hai nút con của chỉ số i nằm tại 2i + 1 và 2i + 2.`,
+        });
+
+        function siftDown(start, size, phase) {
+          let root = start;
+          record({
+            kind: 'sift-start', phase, line: phase === 'build' ? 18 : 24,
+            active: root,
+            title: `Sàng xuống từ chỉ số ${root}.`,
+            text: `So sánh nút này với các nút con. Nút lớn nhất trong ba nút phải nằm ở vị trí cha.`,
+          });
+          while (true) {
+            let largest = root;
+            const left = 2 * root + 1;
+            const right = 2 * root + 2;
+
+            if (left < size) {
+              cmp++;
+              const wasLargest = largest;
+              const wins = a[left] > a[largest];
+              record({
+                kind: 'compare', phase, line: 36,
+                active: root, compare: [wasLargest, left], chosen: wins ? left : wasLargest,
+                title: `So sánh ${a[left]} với ${a[wasLargest]}.`,
+                text: wins
+                  ? `Nút con trái lớn hơn, vì vậy chỉ số ${left} trở thành ứng viên lớn nhất hiện tại.`
+                  : `Nút con trái không lớn hơn. Chỉ số ${wasLargest} vẫn là ứng viên lớn nhất hiện tại.`,
+              });
+              if (wins) largest = left;
+            }
+
+            if (right < size) {
+              cmp++;
+              const wasLargest = largest;
+              const wins = a[right] > a[largest];
+              record({
+                kind: 'compare', phase, line: 39,
+                active: root, compare: [wasLargest, right], chosen: wins ? right : wasLargest,
+                title: `So sánh ${a[right]} với ${a[wasLargest]}.`,
+                text: wins
+                  ? `Nút con phải là nút lớn nhất trong ba nút. Nó cần được đưa lên trên nút cha.`
+                  : `Nút con phải không lớn hơn. Ứng viên lớn nhất hiện tại vẫn ở chỉ số ${wasLargest}.`,
+              });
+              if (wins) largest = right;
+            }
+
+            if (largest === root) {
+              record({
+                kind: 'settled', phase, line: 42,
+                active: root, chosen: root,
+                title: `Chỉ số ${root} đã thỏa mãn tính chất đống.`,
+                text: `Không nút con nào lớn hơn ${a[root]}. Nhánh này đã là đống cực đại hợp lệ, vì vậy thao tác sàng xuống dừng tại đây.`,
+              });
+              return;
+            }
+
+            const leftValue = a[root];
+            const rightValue = a[largest];
+            [a[root], a[largest]] = [a[largest], a[root]];
+            swp++;
+            record({
+              kind: 'swap', phase, line: 45,
+              active: largest, swap: [root, largest], chosen: largest,
+              title: `Hoán đổi ${leftValue} và ${rightValue}.`,
+              text: `${rightValue} được đưa lên để giữ tính chất đống cực đại. Tiếp tục sàng từ chỉ số ${largest}, nơi ${leftValue} vừa được chuyển xuống.`,
+            });
+            root = largest;
+            record({
+              kind: 'continue', phase, line: 46,
+              active: root,
+              title: `Tiếp tục tại chỉ số ${root}.`,
+              text: `Giá trị vừa chuyển xuống có thể vẫn nhỏ hơn một nút con, vì vậy cần kiểm tra cấp tiếp theo.`,
+            });
+          }
+        }
+
+        // Xây dựng từ dưới lên: các nút lá đã thỏa mãn tính chất đống.
+        for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+          record({
+            kind: 'build-node', phase: 'build', line: 17, active: i,
+            title: `Xây dựng đống từ nút cha tại chỉ số ${i}.`,
+            text: `Các nút lá không cần xử lý. Bắt đầu từ nút cha cuối cùng tại chỉ số ${Math.floor(n / 2) - 1}, rồi đi ngược về nút gốc.`,
+          });
+          siftDown(i, n, 'build');
+        }
+
+        record({
+          kind: 'heap-built', phase: 'extract', line: 20,
+          title: 'Đã xây dựng xong đống cực đại.',
+          text: `Giá trị lớn nhất ${a[0]} đang ở nút gốc. Mỗi lần lấy tiếp theo sẽ đưa giá trị lớn nhất đó về cuối đoạn chưa sắp xếp.`,
+        });
+
+        for (let end = n - 1; end > 0; end--) {
+          const max = a[0];
+          const displaced = a[end];
+          [a[0], a[end]] = [a[end], a[0]];
+          swp++;
+          heapSize = end;
+          sortedStart = end;
+          record({
+            kind: 'extract', phase: 'extract', line: 23,
+            active: 0, swap: [0, end],
+            title: `Đưa giá trị lớn nhất ${max} đến chỉ số ${end}.`,
+            text: `${max} đã ở đúng vị trí cuối cùng trong dãy đã sắp xếp. Phạm vi đống thu nhỏ còn các chỉ số từ 0 đến ${end - 1}; cần sàng ${displaced} xuống từ nút gốc.`,
+          });
+          siftDown(0, end, 'extract');
+          record({
+            kind: 'pass-complete', phase: 'extract', line: 24,
+            title: `Hoàn tất lượt lấy; còn ${end} phần tử trong đống.`,
+            text: `Đoạn đã sắp xếp hiện bắt đầu tại chỉ số ${sortedStart}. Phần đầu còn lại vẫn duy trì tính chất đống cực đại.`,
+          });
+        }
+
+        heapSize = 1;
+        sortedStart = 0;
+        record({
+          kind: 'done', phase: 'done', line: 26,
+          title: 'Mảng đã được sắp xếp.',
+          text: 'Các phần tử lớn nhất đã lần lượt được chuyển về cuối. Mảng hiện đã được sắp xếp theo thứ tự tăng dần.',
+          active: 0
+        });
+        return frames;
+      }
+
+      function renderTree(frame) {
+        const svg = $('heapTree');
+        const n = frame.array.length;
+        const compact = window.matchMedia('(max-width: 760px)').matches;
+        const width = compact ? 390 : 760;
+        const top = 38;
+        const rowGap = compact ? 70 : (n > 7 ? 77 : 88);
+        const maxDepth = Math.floor(Math.log2(Math.max(1, frame.heapSize)));
+        const height = Math.max(185, top + maxDepth * rowGap + 48);
+        const radius = compact ? (n > 10 ? 9 : 16) : (n > 10 ? 17 : 20);
+        const point = (i) => {
+          const depth = Math.floor(Math.log2(i + 1));
+          const first = (1 << depth) - 1;
+          const position = i - first;
+          const count = 1 << depth;
+          return { x: width * (position + 0.5) / count, y: top + depth * rowGap };
+        };
+        let markup = '';
+        for (let i = 0; i < frame.heapSize; i++) {
+          const left = 2 * i + 1;
+          const right = left + 1;
+          const p = point(i);
+          for (const child of [left, right]) {
+            if (child < frame.heapSize) {
+              const c = point(child);
+              markup += `<line class="tree-edge" x1="${p.x}" y1="${p.y + radius}" x2="${c.x}" y2="${c.y - radius}" />`;
+            }
+          }
+        }
+        if (frame.heapSize === 0) {
+          markup += `<text class="empty-tree" x="380" y="100">Không còn đống đang hoạt động</text>`;
+        }
+        for (let i = 0; i < frame.heapSize; i++) {
+          const p = point(i);
+          const classes = ['tree-node'];
+          if (compact && n > 10) classes.push('dense');
+          if (i === 0 && frame.heapSize > 0) classes.push('root');
+          if (frame.compare.includes(i)) classes.push('comparing');
+          if (frame.swap.includes(i)) classes.push('swapping');
+          if (frame.chosen === i && !frame.compare.includes(i)) classes.push('chosen');
+          markup += `<g class="${classes.join(' ')}"><circle cx="${p.x}" cy="${p.y}" r="${radius}"/><text class="value" x="${p.x}" y="${p.y + 1}">${escapeHtml(frame.array[i])}</text><text class="index" x="${p.x}" y="${p.y + radius + 14}">[${i}]</text></g>`;
+        }
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        svg.style.minHeight = `${Math.min(height, 420)}px`;
+        svg.style.width = compact && n > 10 ? `${width}px` : '100%';
+        svg.style.maxWidth = compact && n > 10 ? 'none' : '100%';
+        svg.innerHTML = markup;
+        svg.parentElement.scrollLeft = 0;
+        svg.setAttribute('aria-label', `Cây đống cực đại có ${frame.heapSize} nút đang hoạt động. Giá trị nút gốc: ${frame.heapSize ? frame.array[0] : 'không có'}.`);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      function renderArray(frame) {
+        const host = $('arrayView');
+        const values = frame.array;
+        const n = values.length;
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        const spread = max - min;
+        host.style.gridTemplateColumns = `repeat(${n}, minmax(40px, 1fr))`;
+        host.style.minWidth = n > 9 ? `${n * 47}px` : '0';
+        host.innerHTML = values.map((value, i) => {
+          const classes = ['array-item'];
+          const sorted = i >= frame.sortedStart;
+          if (sorted) classes.push('sorted');
+          if (frame.compare.includes(i)) classes.push('comparing');
+          if (frame.swap.includes(i)) classes.push('swapping');
+          if (i === 0 && !sorted) classes.push('root');
+          let flag = '';
+          if (sorted) flag = 'đã xong';
+          else if (frame.swap.includes(i)) flag = 'đổi chỗ';
+          else if (frame.compare.includes(i)) flag = 'so sánh';
+          else if (i === 0) flag = 'gốc';
+          const height = spread === 0 ? 48 : 18 + ((value - min) / spread) * 62;
+          return `<div class="${classes.join(' ')}" aria-label="Phần tử ${i}, giá trị ${value}${sorted ? ', đã sắp xếp' : ', còn trong đống'}"><span class="array-value">${escapeHtml(value)}</span><div class="bar-track"><div class="bar" style="height:${height}px"></div></div><span class="index-flag">${flag}</span><span class="array-index">${i}</span></div>`;
+        }).join('');
+      }
+
+      function renderCode(activeLine) {
+        $('codeView').innerHTML = CODE.map((line, i) => {
+          const lineNo = i + 1;
+          return `<span class="code-line${lineNo === activeLine ? ' active' : ''}"${lineNo === activeLine ? ' aria-current="step"' : ''}><span class="line-no">${String(lineNo).padStart(2, '0')}</span>${line || '&nbsp;'}</span>`;
+        }).join('');
+      }
+
+      function render() {
+        const frame = trace[step];
+        if (!frame) return;
+        renderTree(frame);
+        renderArray(frame);
+        renderCode(frame.line);
+        $('phaseLabel').textContent = frame.phase === 'build' ? 'GIAI ĐOẠN TẠO ĐỐNG' : frame.phase === 'extract' ? 'GIAI ĐOẠN LẤY PHẦN TỬ' : 'HOÀN TẤT';
+        $('treeCaption').textContent = frame.phase === 'done'
+          ? 'Tất cả giá trị đã được sắp xếp theo thứ tự tăng dần.'
+          : frame.phase === 'build'
+            ? 'Đưa nút con lớn hơn lên trên nút cha.'
+            : 'Đống thu nhỏ dần khi phần đuôi đã sắp xếp dài thêm.';
+        $('heapCount').textContent = `${frame.heapSize} PHẦN TỬ TRONG ĐỐNG`;
+        $('operationType').textContent = ({ initial: 'MẢNG BAN ĐẦU', 'sift-start': 'BẮT ĐẦU SÀNG XUỐNG', compare: 'SO SÁNH', settled: 'ĐÃ THỎA TÍNH CHẤT ĐỐNG', swap: 'HOÁN ĐỔI', continue: 'TIẾP TỤC SÀNG', 'build-node': 'XÂY DỰNG ĐỐNG TẠI NÚT', 'heap-built': 'ĐÃ TẠO ĐỐNG CỰC ĐẠI', extract: 'LẤY PHẦN TỬ LỚN NHẤT', 'pass-complete': 'HOÀN TẤT LƯỢT LẤY', done: 'HOÀN TẤT' })[frame.kind] || 'ĐANG XỬ LÝ';
+        $('operationTitle').textContent = frame.title;
+        $('operationText').textContent = frame.text;
+        $('comparisonCount').textContent = frame.comparisons;
+        $('swapCount').textContent = frame.swaps;
+        $('remainingCount').textContent = frame.heapSize;
+        $('stepSlider').max = String(trace.length - 1);
+        $('stepSlider').value = String(step);
+        $('stepCount').textContent = `${step + 1} / ${trace.length}`;
+        $('prevBtn').disabled = step === 0;
+        $('nextBtn').disabled = step === trace.length - 1;
+        $('resetBtn').disabled = step === 0;
+      }
+
+      function pause() {
+        if (timer !== null) window.clearInterval(timer);
+        timer = null;
+        $('playBtn').textContent = '▶ Phát';
+        $('playBtn').setAttribute('aria-label', 'Phát');
+      }
+      function goTo(next) {
+        step = Math.max(0, Math.min(trace.length - 1, next));
+        render();
+        if (step >= trace.length - 1) pause();
+      }
+      function play() {
+        if (timer !== null) { pause(); return; }
+        if (step >= trace.length - 1) goTo(0);
+        $('playBtn').textContent = 'Ⅱ Tạm dừng';
+        $('playBtn').setAttribute('aria-label', 'Tạm dừng');
+        timer = window.setInterval(() => {
+          if (step >= trace.length - 1) { pause(); return; }
+          goTo(step + 1);
+        }, Number($('speedSelect').value));
+      }
+      function rebuild(values) {
+        showInputError('');
+        pause();
+        original = [...values];
+        $('arrayInput').value = values.join(', ');
+        syncItemCount(values.length);
+        trace = makeTrace(values);
+        step = 0;
+        render();
+        renderSampleStats(values);
+      }
+      function parseInput(text) {
+        const normalized = text.trim().replace(/\u2212/g, '-');
+        const bits = normalized.split(/[\s,;]+/).filter(Boolean);
+        if (bits.length < 1 || bits.length > 20) throw new Error('Hãy nhập từ 1 đến 20 số nguyên.');
+        const values = bits.map((part) => {
+          if (!/^[+-]?\d+$/.test(part)) throw new Error(`“${part}” không phải là số nguyên.`);
+          const n = Number(part);
+          if (!Number.isSafeInteger(n) || Math.abs(n) > 1000000) throw new Error('Hãy dùng số nguyên an toàn trong khoảng từ −1.000.000 đến 1.000.000.');
+          return n;
+        });
+        return values;
+      }
+      function showInputError(message) {
+        const el = $('inputError');
+        el.textContent = message;
+        el.style.display = message ? 'block' : 'none';
+      }
+      function shuffled(values) {
+        const copy = [...values];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function makeRandomUniqueArray(count) {
+        // Draw from a large pool, then Fisher–Yates shuffle. Values cannot repeat.
+        const pool = Array.from({ length: 1000 }, (_, i) => i + 1);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const result = pool.slice(0, count);
+        if (result.length > 1 && original.length === result.length && result.every((value, i) => value === original[i])) {
+          [result[0], result[result.length - 1]] = [result[result.length - 1], result[0]];
+        }
+        return result;
+      }
+
+      function measureHeapSort(values) {
+        const a = [...values];
+        let comparisons = 0;
+        let swaps = 0;
+        const siftDown = (start, size) => {
+          let root = start;
+          while (true) {
+            let largest = root;
+            const left = root * 2 + 1;
+            const right = left + 1;
+            if (left < size) {
+              comparisons++;
+              if (a[left] > a[largest]) largest = left;
+            }
+            if (right < size) {
+              comparisons++;
+              if (a[right] > a[largest]) largest = right;
+            }
+            if (largest === root) return;
+            [a[root], a[largest]] = [a[largest], a[root]];
+            swaps++;
+            root = largest;
+          }
+        };
+        for (let i = Math.floor(a.length / 2) - 1; i >= 0; i--) siftDown(i, a.length);
+        for (let end = a.length - 1; end > 0; end--) {
+          [a[0], a[end]] = [a[end], a[0]];
+          swaps++;
+          siftDown(0, end);
+        }
+        return { comparisons, swaps };
+      }
+
+      function measureShuffledCases(values, sampleCount = 128) {
+        let best = { array: [...values], ...measureHeapSort(values) };
+        let worst = { array: [...values], ...measureHeapSort(values) };
+        for (let i = 0; i < sampleCount; i++) {
+          const candidate = shuffled(values);
+          const stats = measureHeapSort(candidate);
+          if (stats.comparisons < best.comparisons || (stats.comparisons === best.comparisons && stats.swaps < best.swaps)) {
+            best = { array: candidate, ...stats };
+          }
+          if (stats.comparisons > worst.comparisons || (stats.comparisons === worst.comparisons && stats.swaps > worst.swaps)) {
+            worst = { array: candidate, ...stats };
+          }
+        }
+        return { best, worst, sampleCount };
+      }
+
+      function syncItemCount(count) {
+        $('itemsSlider').value = String(count);
+        $('itemsValue').textContent = String(count);
+      }
+
+      function renderSampleStats(values) {
+        const sampleStats = measureShuffledCases(values);
+        const current = measureHeapSort(values);
+        $('bestSampleCount').textContent = `${sampleStats.best.comparisons} lượt so sánh · ${sampleStats.best.swaps} lần đổi chỗ`;
+        $('currentRunCount').textContent = `${current.comparisons} lượt so sánh`;
+        $('currentRunSwaps').textContent = `${current.swaps} lần đổi chỗ`;
+        $('worstSampleCount').textContent = `${sampleStats.worst.comparisons} lượt so sánh · ${sampleStats.worst.swaps} lần đổi chỗ`;
+        $('sampleCountLabel').textContent = `${sampleStats.sampleCount} mẫu đã xáo trộn`;
+        $('loadBestSample').disabled = false;
+        $('loadWorstSample').disabled = false;
+        bestSampleArray = [...sampleStats.best.array];
+        worstSampleArray = [...sampleStats.worst.array];
+      }
+
+      $('itemsSlider').addEventListener('input', (event) => {
+        $('itemsValue').textContent = event.target.value;
+      });
+      $('arrayInput').addEventListener('input', () => showInputError(''));
+      $('inputForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        try {
+          const values = parseInput($('arrayInput').value);
+          showInputError('');
+          rebuild(values);
+        } catch (error) { showInputError(error.message); }
+      });
+      $('shuffleBtn').addEventListener('click', () => {
+        const count = Number($('itemsSlider').value);
+        rebuild(makeRandomUniqueArray(count));
+      });
+      $('loadBestSample').addEventListener('click', () => rebuild(bestSampleArray));
+      $('loadWorstSample').addEventListener('click', () => rebuild(worstSampleArray));
+      $('ascendingBtn').addEventListener('click', () => rebuild([...original].sort((a, b) => a - b)));
+      $('descendingBtn').addEventListener('click', () => rebuild([...original].sort((a, b) => b - a)));
+      $('exampleBtn').addEventListener('click', () => { showInputError(''); rebuild(DEFAULT); });
+      $('resetBtn').addEventListener('click', () => { pause(); goTo(0); });
+      $('prevBtn').addEventListener('click', () => { pause(); goTo(step - 1); });
+      $('nextBtn').addEventListener('click', () => { pause(); goTo(step + 1); });
+      $('playBtn').addEventListener('click', play);
+      $('stepSlider').addEventListener('input', (event) => { pause(); goTo(Number(event.target.value)); });
+      $('speedSelect').addEventListener('change', () => {
+        if (timer !== null) { pause(); play(); }
+      });
+      document.addEventListener('keydown', (event) => {
+        const tag = event.target && event.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.code === 'Space') { event.preventDefault(); play(); }
+        else if (event.code === 'ArrowRight') { pause(); goTo(step + 1); }
+        else if (event.code === 'ArrowLeft') { pause(); goTo(step - 1); }
+      });
+
+      const themeToggle = $('themeToggle');
+      const themeSymbol = $('themeSymbol');
+      const themeToggleLabel = $('themeToggleLabel');
+      const themeColorMeta = $('themeColorMeta');
+
+      function applyTheme(theme, persist = true) {
+        const safeTheme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = safeTheme;
+        document.documentElement.style.colorScheme = safeTheme;
+        const nextTheme = safeTheme === 'dark' ? 'light' : 'dark';
+        const nextLabel = nextTheme === 'light' ? 'Sáng' : 'Tối';
+        const nextAction = nextTheme === 'light' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+        themeSymbol.innerHTML = nextTheme === 'light'
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.75v2.1M12 19.15v2.1M4.02 4.02l1.49 1.49m12.98 12.98 1.49 1.49M2.75 12h2.1m14.3 0h2.1M4.02 19.98l1.49-1.49M18.49 5.51l1.49-1.49"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>';
+        themeToggleLabel.textContent = nextLabel;
+        themeToggle.setAttribute('aria-label', nextAction);
+        themeToggle.setAttribute('title', nextAction);
+        themeToggle.setAttribute('aria-pressed', String(safeTheme === 'light'));
+        themeColorMeta.setAttribute('content', safeTheme === 'dark' ? '#080808' : '#ffffff');
+        if (persist) {
+          try { localStorage.setItem('heap-sort-theme', safeTheme); }
+          catch (_) { /* The current page still switches themes if storage is blocked. */ }
+        }
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+      applyTheme(document.documentElement.dataset.theme || 'dark', false);
+
+      rebuild(DEFAULT);
+    })();
+  </script>
+</body>
+
+</html>
